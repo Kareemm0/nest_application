@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, NotFoundException, Put, Delete } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, NotFoundException, Put, Delete , ParseIntPipe , ValidationPipe } from "@nestjs/common";
 import { CreateProductsDto } from "./dtos/create-products.dto.js";
 import { UpdateProductsDto } from "./dtos/update-product.dto.js";
 
@@ -38,8 +38,8 @@ export class ProductsController {
     }
 
     @Get(":id")
-    public getProductById(@Param("id") id: string) {
-        const product = this.products.find(p => p.id === parseInt(id));
+    public getProductById(@Param("id" , ParseIntPipe) id: number) {
+        const product = this.products.find(p => p.id === id);
         if (!product) {
             throw new NotFoundException("Product not found", {
                 description: `No product found with id ${id}`,
@@ -49,8 +49,8 @@ export class ProductsController {
     }
 
     @Put(":id")
-    public updateProduct(@Param("id") id: string, @Body() body: UpdateProductsDto) {
-        const product = this.products.find(p => p.id === parseInt(id));
+    public updateProduct(@Param("id" , ParseIntPipe) id: number, @Body() body: UpdateProductsDto) {
+        const product = this.products.find(p => p.id === id);
         if (
             !product
         ) {
@@ -66,8 +66,8 @@ export class ProductsController {
 
 
     @Delete(":id")
-    public deleteProduct(@Param("id") id: string) {
-        const product = this.products.find(p => p.id === parseInt(id));
+    public deleteProduct(@Param("id" , ParseIntPipe) id: number) {
+        const product = this.products.find(p => p.id === id);
         if (!product) {
             throw new NotFoundException("Product not found", {
                 description: `No product found with id ${id}`,
