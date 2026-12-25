@@ -1,81 +1,42 @@
-import { Body, Controller, Get, Param, Post, NotFoundException, Put, Delete , ParseIntPipe , ValidationPipe } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Put, Delete, ParseIntPipe, ValidationPipe } from "@nestjs/common";
 import { CreateProductsDto } from "./dtos/create-products.dto.js";
 import { UpdateProductsDto } from "./dtos/update-product.dto.js";
-
-type Product = {
-    id: number;
-    name: string;
-    price: number;
-};
+import { ProductsService } from "./products.service.js";
 
 @Controller("/api/products")
 export class ProductsController {
 
-    private products: Product[] =
-        [
-            { id: 1, name: "Product 1", price: 10.99 },
-            { id: 2, name: "Product 2", price: 19.99 },
-            { id: 3, name: "Product 3", price: 5.99 },
-            { id: 4, name: "Product 4", price: 15.49 },
-            { id: 5, name: "Product 5", price: 8.75 }
+   
+    constructor( private readonly productsService: ProductsService) {
+       
+    }
 
-        ]
+
 
     @Post("")
     public createProduct(@Body() body: CreateProductsDto) {
-        const newProduct: Product = {
-            id: this.products.length + 1,
-            name: body.name,
-            price: body.price
-        }
-        this.products.push(newProduct);
-        return newProduct;
+        return this.productsService.createProduct(body);
     }
 
     @Get()
     public getProducts() {
-        return this.products;
+        return this.productsService.getProducts();
+
     }
 
     @Get(":id")
-    public getProductById(@Param("id" , ParseIntPipe) id: number) {
-        const product = this.products.find(p => p.id === id);
-        if (!product) {
-            throw new NotFoundException("Product not found", {
-                description: `No product found with id ${id}`,
-            });
-        }
-        return product;
+    public getProductById(@Param("id", ParseIntPipe) id: number) {
+        return this.productsService.getProductById(id);
     }
 
     @Put(":id")
-    public updateProduct(@Param("id" , ParseIntPipe) id: number, @Body() body: UpdateProductsDto) {
-        const product = this.products.find(p => p.id === id);
-        if (
-            !product
-        ) {
-            throw new NotFoundException("Product not found", {
-                description: `No product found with id ${id}`,
-            });
-
-        }
-        return {
-            "message": "Product updated successfully",
-        };
+    public updateProduct(@Param("id", ParseIntPipe) id: number, @Body() body: UpdateProductsDto) {
+        return this.productsService.updateProduct(id, body);
     }
 
 
     @Delete(":id")
-    public deleteProduct(@Param("id" , ParseIntPipe) id: number) {
-        const product = this.products.find(p => p.id === id);
-        if (!product) {
-            throw new NotFoundException("Product not found", {
-                description: `No product found with id ${id}`,
-            });
-        }
-      
-        return {
-            "message": "Product deleted successfully",
-        };
+    public deleteProduct(@Param("id", ParseIntPipe) id: number) {
+        return this.productsService.deleteProduct(id);
     }
 }
