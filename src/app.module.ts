@@ -3,22 +3,32 @@ import { UsersModule } from './users/users.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
 import { ProductsModule } from './products/products.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ProductEntity } from './products/product.entity.js';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 
 @Module({
-  imports: [ProductsModule, ReviewsModule, UsersModule, TypeOrmModule.forRoot(
+  imports: [ProductsModule, ReviewsModule, UsersModule, TypeOrmModule.forRootAsync(
     {
-      type: 'postgres',
-      username: 'postgres',
-      database : 'nestjs-app-db' , 
-      password: 'P@ssw0rd',
-      port: 5432,
-      host: "localhost",
-      synchronize: true, // only in dev mode 
-      entities : [] , 
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        return {
+          type: "postgres",
+          username: config.get<string>("DB_USERNAME"),
+          database:config.get<string>("DB_DATABASE"),
+          password: config.get<string>("DB_PASSWORD"),
+          port: config.get<number>("DB_PORT"),
+          host: "localhost",
+          synchronize: process.env.NODE_ENV !== "prod",
+          entities: [ProductEntity],
 
-
-    })],
+        }
+      }
+    }
+  ), ConfigModule.forRoot({
+    isGlobal: true,
+    envFilePath: `.env.${process.env.NODE_ENV}`
+  })],
   providers: [],
 })
 export class AppModule { }

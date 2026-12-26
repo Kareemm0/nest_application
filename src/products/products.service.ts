@@ -1,79 +1,49 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { CreateProductsDto } from "./dtos/create-products.dto.js";
 import { UpdateProductsDto } from "./dtos/update-product.dto.js";
-import { UsersService } from "../users/users.service.js";
+import {Repository} from "typeorm"
+import { ProductEntity } from "./product.entity.js";
+import { InjectRepository } from "@nestjs/typeorm";
 
-type Product = {
-    id: number;
-    name: string;
-    price: number;
-};
+
 
 @Injectable()
 export class ProductsService {
-    constructor(private readonly usersService: UsersService) { }
-    private products: Product[] =
-        [
-            { id: 1, name: "Product 1", price: 10.99 },
-            { id: 2, name: "Product 2", price: 19.99 },
-            { id: 3, name: "Product 3", price: 5.99 },
-            { id: 4, name: "Product 4", price: 15.49 },
-            { id: 5, name: "Product 5", price: 8.75 }
+    constructor(
+      @InjectRepository(ProductEntity)  private readonly productRepo: Repository<ProductEntity>) { }
+    
 
-        ]
-
-    public createProduct({ name, price }: CreateProductsDto) {
-        const newProduct: Product = {
-            id: this.products.length + 1,
-            name: name,
-            price: price
-        }
-        this.products.push(newProduct);
-        return newProduct;
+    public async createProduct(dto: CreateProductsDto) {
+      const newProduct = this.productRepo.create(dto) ; 
+     return await this.productRepo.save(newProduct) ; 
     }
 
     public getProducts() {
-        const products = this.products;
-        const users = this.usersService.getUsers();
-        return {
-            products,
-            users
-        };
+       return this.productRepo.find() ; 
     }
 
-    public getProductById(id: number) {
-        const product = this.products.find(p => p.id === id);
-        if (!product) {
-            throw new NotFoundException("Product not found", {
-                description: `No product found with id ${id}`,
-            });
-        }
-        return product;
+    public async getProductById(id: number) {
+      const product = await  this.productRepo.findOne({where:{id}})
+      if(!product) {
+        throw new NotFoundException("Product Not Found ")
+      }
+      return product ; 
+
     }
 
-    public updateProduct(id: number, updateProductDto: UpdateProductsDto) {
-        const product = this.products.find(p => p.id === id);
-        if (
-            !product
-        ) {
-            throw new NotFoundException("Product not found", {
-                description: `No product found with id ${id}`,
-            });
-        }
-        return {
-            "message": "Product updated successfully",
-        };
+    public async updateProduct(id: number, updateProductDto: UpdateProductsDto) {
+       const product = await this.getProductById(id) ; 
+       product!.name = updateProductDto.name ?? product!.name;
+       product!.description = updateProductDto.description ?? product!.description
+       product!.price = updateProductDto.price ?? product!.price
+
+
+       return this.productRepo.save(product ??{}) ; 
     }
 
-    public deleteProduct(id: number) {
-        const product = this.products.find(p => p.id === id);
-        if (!product) {
-            throw new NotFoundException("Product not found", {
-                description: `No product found with id ${id}`,
-            });
-        }
-        return {
-            "message": "Product deleted successfully",
-        };
+    public async deleteProduct(id: number) {
+          const product = await this.getProductById(id) ; 
+          await this.productRepo.remove(product!) ;
+          return {message: "product deleted successfully "} 
     }
 }
