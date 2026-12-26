@@ -8,4 +8,4 @@ import { UsersModule } from '../users/users.module.js';
     providers: [ProductsService],
     imports: [UsersModule],
 })
-export class ProductsModule {}
+export class ProductsModule { }
