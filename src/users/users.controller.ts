@@ -1,17 +1,15 @@
 import { Controller, Get } from "@nestjs/common";
+import { UsersService } from "./users.service.js";
 
 
 
 @Controller()
 export class UsersController {
+    constructor(private readonly usersService: UsersService) {}
 
 
     @Get("/api/users")
     public getUsers() {
-        return [
-            { id: 1, name: "User 1", email: "user1@example.com" },
-            { id: 2, name: "User 2", email: "user2@example.com" },
-            { id: 3, name: "User 3", email: "user3@example.com" }
-        ]
+        return this.usersService.getUsers();
     }
 }
