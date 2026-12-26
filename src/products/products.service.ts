@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { CreateProductsDto } from "./dtos/create-products.dto.js";
 import { UpdateProductsDto } from "./dtos/update-product.dto.js";
+import { UsersService } from "../users/users.service.js";
 
 type Product = {
     id: number;
@@ -10,6 +11,7 @@ type Product = {
 
 @Injectable()
 export class ProductsService {
+    constructor(private readonly usersService: UsersService) { }
     private products: Product[] =
         [
             { id: 1, name: "Product 1", price: 10.99 },
@@ -31,7 +33,12 @@ export class ProductsService {
     }
 
     public getProducts() {
-        return this.products;
+        const products = this.products;
+        const users = this.usersService.getUsers();
+        return {
+            products,
+            users
+        };
     }
 
     public getProductById(id: number) {
