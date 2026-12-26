@@ -1,19 +1,26 @@
-import { Entity, Column, CreateDateColumn, UpdateDateColumn, PrimaryGeneratedColumn } from "typeorm"
+import { Entity, Column, CreateDateColumn, UpdateDateColumn, PrimaryGeneratedColumn, OneToMany, ManyToOne } from "typeorm"
+import { currentStamp } from "../utils/constants.js";
+import { ReviewsEntity } from "../reviews/reviews.entity.js";
+import { UserEntity } from "../users/user.entity.js";
 
-const currentStamp =  'CURRENT_TIMESTAMP(6)' ; 
 
-@Entity({name : 'Products'})
+@Entity({ name: 'Products' })
 export class ProductEntity {
-   @PrimaryGeneratedColumn()
+    @PrimaryGeneratedColumn()
     id: number;
-    @Column({type: 'varchar' , length : 150})
+    @Column({ type: 'varchar', length: 150 })
     name: string;
     @Column()
     description: string;
-    @Column({type :'float'})
+    @Column({ type: 'float' })
     price: number;
-    @CreateDateColumn({ type: "timestamp", default:() =>  currentStamp })
+    @CreateDateColumn({ type: "timestamp", default: () => currentStamp })
     createAt: Date;
-    @UpdateDateColumn({ type: "timestamp", default:() => currentStamp, onUpdate: currentStamp })
+    @UpdateDateColumn({ type: "timestamp", default: () => currentStamp, onUpdate: currentStamp })
     updateAt: Date;
+    @OneToMany(() => ReviewsEntity, (review) => review.product)
+    reviews: ReviewsEntity[]
+
+    @ManyToOne(() => UserEntity , (user) => user.products)
+    user : UserEntity
 }

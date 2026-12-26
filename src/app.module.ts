@@ -5,6 +5,8 @@ import { ProductsModule } from './products/products.module.js';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProductEntity } from './products/product.entity.js';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ReviewsEntity } from './reviews/reviews.entity.js';
+import { UserEntity } from './users/user.entity.js';
 
 
 @Module({
@@ -20,7 +22,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
           port: config.get<number>("DB_PORT"),
           host: "localhost",
           synchronize: process.env.NODE_ENV !== "prod",
-          entities: [ProductEntity],
+          entities: [ProductEntity , ReviewsEntity , UserEntity],
 
         }
       }
