@@ -1,15 +1,9 @@
-import { forwardRef, Inject, Injectable } from "@nestjs/common";
-import { UsersService } from "../users/users.service.js";
-import type { WrapperType } from "../common/types/wrapper.type.js";
-
-
-
+import {  Injectable } from "@nestjs/common";
 
 @Injectable()
 export class ReviewsService {
     constructor(
-        @Inject(forwardRef(() => UsersService))
-        private userService: WrapperType<UsersService>,
+      
     ) { }
     
     public getReviews() {

@@ -1,19 +1,31 @@
-import { forwardRef, Inject, Injectable } from "@nestjs/common";
-import { ReviewsService } from "../reviews/reviews.service.js";
-import type { WrapperType } from "../common/types/wrapper.type.js";
+import { BadRequestException, Injectable } from "@nestjs/common";
+import { RegisterDTO } from "./dto/register.dto.js";
+import { UserEntity } from "./user.entity.js";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm"
+import * as bcrypt from 'bcryptjs'
+
 
 
 @Injectable()
 export class UsersService {
-    constructor(@Inject(forwardRef(() => ReviewsService)) 
-    private reviewsService: WrapperType<ReviewsService>,)
-    {}
-  
-    public getUsers() {
-        return [
-            { id: 1, name: "John Doe", email: "john@example.com" },
-            { id: 2, name: "Jane Smith", email: "jane@example.com" },
-            { id: 3, name: "Bob Johnson", email: "bob@example.com" }
-        ]
+    constructor(@InjectRepository(UserEntity) private readonly repo: Repository<UserEntity>) { }
+
+    public async register(dto: RegisterDTO) {
+        const { email, password, userName } = dto
+        const userFromDB = await this.repo.findOne({ where: { email } })
+        if (userFromDB) {
+            throw new BadRequestException("User Aleardy Exsist")
+        }
+        const slat = await bcrypt.genSalt(10)
+        const hashPassword = await bcrypt.hash(password, slat)
+
+
+        let newUser = this.repo.create({
+            email, password: hashPassword,userName,  
+        });
+        newUser =  await this.repo.save(newUser) ; 
+
+        return newUser ; 
     }
 }

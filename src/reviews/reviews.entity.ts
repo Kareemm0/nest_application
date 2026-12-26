@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, ManyToOne, OneToMany, PrimaryColumn, UpdateDateColumn } from "typeorm"
+import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryColumn, UpdateDateColumn, type Relation } from "typeorm"
 import { currentStamp } from "../utils/constants.js";
 import { ProductEntity } from "../products/product.entity.js";
 import { UserEntity } from "../users/user.entity.js";
@@ -17,8 +17,8 @@ export class ReviewsEntity {
     updateAt: Date;
 
     @ManyToOne(() => ProductEntity, (product) => product.reviews)
-    product: ProductEntity
+    product: Relation<ProductEntity>
 
     @ManyToOne(() => UserEntity, (user) => user.review)
-    user: UserEntity
+    user: Relation<UserEntity>
 }

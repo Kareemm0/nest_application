@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, OneToMany, PrimaryColumn, UpdateDateColumn } from "typeorm"
+import { Column, CreateDateColumn, Entity, OneToMany, PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm"
 import { currentStamp } from "../utils/constants.js";
 import { ProductEntity } from "../products/product.entity.js";
 import { ReviewsEntity } from "../reviews/reviews.entity.js";
@@ -8,10 +8,10 @@ import { UserType } from "../utils/enums.js";
 
 @Entity()
 export class UserEntity {
-    @PrimaryColumn()
+    @PrimaryGeneratedColumn()
     id: number;
     @Column({ type: 'varchar', length: 150, nullable: true })
-    username: string;
+    userName: string;
     @Column({ type: 'varchar', length: 250, unique: true })
     email: string;
     @Column()

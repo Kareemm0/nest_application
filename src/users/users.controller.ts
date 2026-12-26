@@ -1,16 +1,15 @@
-import { Controller, Get } from "@nestjs/common";
+import { Body, Controller, Get, Post } from "@nestjs/common";
 import { UsersService } from "./users.service.js";
-import { ReviewsService } from "../reviews/reviews.service.js";
+import { RegisterDTO } from "./dto/register.dto.js";
 
 
 
-@Controller()
+@Controller("api/users")
 export class UsersController {
-    constructor(private readonly usersService: UsersService, private readonly reviewService: ReviewsService) { }
+    constructor(private readonly usersService: UsersService, ) { }
 
-
-    @Get("/api/users")
-    public getUsers() {
-        return this.usersService.getUsers();
-    }
+@Post("auth/register")
+   public register(@Body() body : RegisterDTO){
+    return this.usersService.register(body)
+   }
 }
